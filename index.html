@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIL Reform - Civics Project</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a0f1e;
+    --navy2: #111827;
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dim: #8a6f2e;
+    --white: #f8f6f1;
+    --muted: #9ca3af;
+    --card-bg: #141c2e;
+    --card-border: rgba(201,168,76,0.18);
+    --accent-red: #c0392b;
+    --accent-green: #27ae60;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(12,30,70,0.8) 0%, transparent 70%),
+      linear-gradient(160deg, #0a0f1e 0%, #0d1930 50%, #0a0f1e 100%);
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.6rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1.02;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.4s forwards;
+  }
+
+  .hero h1 span { color: var(--gold); display: block; }
+
+  .hero-sub {
+    margin-top: 1.6rem;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.6s forwards;
+  }
+
+  .hero-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 2rem auto;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.8s forwards;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.9s 1s forwards;
+  }
+
+  .hero-meta-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero-meta-item strong { color: var(--gold-light); display: block; font-size: 0.78rem; }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0;
+    animation: fadeUp 1s 1.4s forwards;
+  }
+
+  .scroll-indicator span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    transform: translateY(-100%);
+    animation: slideDown 0.7s 1.5s forwards;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+
+  .nav-links a {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.25s;
+    font-weight: 500;
+  }
+
+  .nav-links a:hover { color: var(--gold-light); }
+
+  /* SECTIONS */
+  section {
+    padding: 7rem 2rem;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-line {
+    width: 48px;
+    height: 2px;
+    background: var(--gold);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ISSUE CARDS */
+  .issue-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .issue-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .issue-card.visible { animation: revealCard 0.6s forwards; }
+
+  .issue-card:hover {
+    border-color: rgba(201,168,76,0.5);
+    transform: translateY(-4px);
+  }
+
+  .issue-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .issue-card:hover::before { opacity: 1; }
+
+  .issue-card-icon { font-size: 1.6rem; margin-bottom: 1rem; color: var(--gold); }
+
+  .issue-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 0.6rem;
+  }
+
+  .issue-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--card-border);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 4rem 0;
+  }
+
+  .stat-item { background: var(--card-bg); padding: 2.5rem 2rem; text-align: center; }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; letter-spacing: 0.05em; }
+
+  /* STAKEHOLDERS */
+  .stakeholder-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+
+  .stakeholder-card {
+    border-radius: 10px;
+    padding: 1.6rem;
+    border: 1px solid;
+    transition: transform 0.25s;
+  }
+
+  .stakeholder-card:hover { transform: translateY(-3px); }
+  .stakeholder-card.affected { background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.3); }
+  .stakeholder-card.concerned { background: rgba(39,174,96,0.08); border-color: rgba(39,174,96,0.3); }
+
+  .stakeholder-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+  }
+
+  .tag-affected { background: rgba(192,57,43,0.2); color: #e74c3c; }
+  .tag-concerned { background: rgba(39,174,96,0.2); color: #2ecc71; }
+  .stakeholder-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .stakeholder-card p { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+
+  /* ORG PROFILES */
+  .org-list { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 2rem; }
+
+  .org-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 2.5rem 2.8rem;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2.5rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .org-card.visible { animation: revealCard 0.6s forwards; }
+
+  .org-card:hover {
+    border-color: rgba(201,168,76,0.4);
+    box-shadow: 0 8px 40px rgba(201,168,76,0.06);
+  }
+
+  .org-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    background: rgba(201,168,76,0.12);
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.25);
+  }
+
+  .org-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--white);
+  }
+
+  .org-leader { font-size: 0.8rem; color: var(--gold-dim); margin-bottom: 1rem; font-weight: 500; }
+
+  .org-detail-row { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 1rem; }
+
+  .org-detail { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--muted); }
+  .org-detail strong { color: var(--white); }
+
+  .org-info h4 {
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 1.2rem 0 0.5rem;
+  }
+
+  .org-info h4:first-child { margin-top: 0; }
+
+  .org-info p, .org-info ul { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+  .org-info ul { padding-left: 1.2rem; }
+  .org-info li { margin-bottom: 0.3rem; }
+
+  /* SOURCES */
+  .sources-block {
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    background: rgba(201,168,76,0.04);
+    border: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .sources-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .sources-block p {
+    font-size: 0.74rem !important;
+    color: rgba(156,163,175,0.7) !important;
+    line-height: 1.6 !important;
+    font-style: italic;
+  }
+
+  /* SUPPORT VERDICT */
+  .support-verdict {
+    margin-top: 1.4rem;
+    padding: 1.2rem 1.5rem;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent-green);
+    background: rgba(39,174,96,0.07);
+  }
+
+  .support-verdict.oppose {
+    border-color: var(--accent-red);
+    background: rgba(192,57,43,0.07);
+  }
+
+  .verdict-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-green);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .support-verdict.oppose .verdict-label { color: #e74c3c; }
+  .verdict-text { font-size: 0.84rem; color: var(--muted); line-height: 1.7; }
+
+  /* ACTIVISTS */
+  .activist-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .activist-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 2.2rem;
+    transition: border-color 0.3s, transform 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .activist-card.visible { animation: revealCard 0.6s forwards; }
+  .activist-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-4px); }
+
+  /* PERSON PHOTO */
+  .person-photo-wrap {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-dim);
+    overflow: hidden;
+    margin-bottom: 1.2rem;
+    background: linear-gradient(135deg, var(--gold-dim), var(--navy2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .person-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .person-photo-wrap .photo-fallback {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--gold-light);
+  }
+
+  /* Larger photo for official card */
+  .official-photo-wrap {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 3px solid var(--gold-dim);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #1a2a4a, #0a1020);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .official-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .official-photo-wrap .photo-fallback {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--gold);
+  }
+
+  .activist-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .activist-title { font-size: 0.78rem; color: var(--gold-dim); font-weight: 500; margin-bottom: 1rem; }
+
+  .activist-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 3px;
+    background: rgba(201,168,76,0.1);
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.2);
+    display: inline-block;
+    margin: 0.2rem 0.15rem;
+  }
+
+  .activist-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 1.2rem 0 0.4rem;
+  }
+
+  .activist-text { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+  /* GOVERNMENT OFFICIAL */
+  .official-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 3rem;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 3rem;
+    margin-top: 2.5rem;
+    transition: border-color 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .official-card.visible { animation: revealCard 0.6s forwards; }
+  .official-card:hover { border-color: rgba(201,168,76,0.4); }
+
+  .official-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .official-position { font-size: 0.83rem; color: var(--gold-dim); margin-bottom: 1.2rem; font-weight: 500; }
+
+  .committee-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem; }
+
+  .committee-list li {
+    font-size: 0.76rem;
+    color: var(--muted);
+    padding: 0.3rem 0.6rem;
+    background: rgba(201,168,76,0.05);
+    border-left: 2px solid var(--gold-dim);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .official-right h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 1.4rem 0 0.5rem;
+  }
+
+  .official-right h4:first-child { margin-top: 0; }
+
+  .official-right p, .official-right ul { font-size: 0.86rem; color: var(--muted); line-height: 1.7; }
+  .official-right ul { padding-left: 1.2rem; }
+  .official-right li { margin-bottom: 0.3rem; }
+
+  /* TIMELINE */
+  .timeline { position: relative; margin-top: 2.5rem; padding-left: 2rem; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding: 0 0 2.5rem 2rem;
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  .timeline-item.visible { animation: revealLeft 0.5s forwards; }
+
+  .timeline-dot {
+    position: absolute;
+    left: -2rem; top: 4px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translateX(50%);
+    box-shadow: 0 0 10px rgba(201,168,76,0.5);
+  }
+
+  .timeline-year { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--gold); letter-spacing: 0.15em; margin-bottom: 0.3rem; }
+  .timeline-event { font-size: 0.9rem; color: var(--white); font-weight: 500; margin-bottom: 0.25rem; }
+  .timeline-detail { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* POLICY GOALS */
+  .goal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .goal-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 2rem 1.6rem;
+    text-align: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .goal-card:hover { border-color: rgba(201,168,76,0.45); transform: translateY(-4px); }
+
+  .goal-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.8rem;
+  }
+
+  .goal-card h3 { font-size: 0.9rem; font-weight: 600; color: var(--white); margin-bottom: 0.6rem; }
+  .goal-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  /* DIVIDER */
+  .full-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+  }
+
+  /* FOOTER */
+  footer {
+    background: #070b15;
+    border-top: 1px solid var(--card-border);
+    padding: 4rem 3rem 3rem;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 2.5rem; }
+
+  .footer-credits {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .credit-block { text-align: center; }
+
+  .credit-role {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 0.3rem;
+  }
+
+  .credit-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .footer-fine {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(156,163,175,0.4);
+    letter-spacing: 0.1em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideDown {
+    from { transform: translateY(-100%); }
+    to   { transform: translateY(0); }
+  }
+
+  @keyframes revealCard {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes revealLeft {
+    from { opacity: 0; transform: translateX(-12px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .issue-grid, .stakeholder-grid, .activist-grid, .goal-grid { grid-template-columns: 1fr; }
+    .org-card { grid-template-columns: 1fr; }
+    .official-card { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    section { padding: 5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">NIL Reform</div>
+  <ul class="nav-links">
+    <li><a href="#issue">The Issue</a></li>
+    <li><a href="#organizations">Organizations</a></li>
+    <li><a href="#activists">Activists</a></li>
+    <li><a href="#official">Government</a></li>
+    <li><a href="#goals">Policy Goals</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="eyebrow">Unit 3 &mdash; Civics Project</p>
+    <h1>
+      Reforming
+      <span>NIL in College Sports</span>
+    </h1>
+    <div class="hero-divider"></div>
+    <p class="hero-sub">
+      A call for equitable Name, Image and Likeness regulation across all college athletic programs
+      so every student-athlete has a fair shot at compensation.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><strong>Issue Area</strong>Collegiate Athletics Policy</div>
+      <div class="hero-meta-item"><strong>Level</strong>State and National</div>
+      <div class="hero-meta-item"><strong>Since</strong>July 1, 2021</div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- ISSUE OVERVIEW -->
+<section id="issue">
+  <p class="section-label">Stage 2 / Identify the Issue</p>
+  <h2 class="section-title">The Problem with NIL</h2>
+  <div class="section-line"></div>
+
+  <div class="issue-grid">
+    <div class="issue-card">
+      <div class="issue-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><path d="M12 3v18M5 6l7-3 7 3M3 9l4 8H3M21 9l-4 8h4M3 17h4M17 17h4"/><line x1="3" y1="21" x2="21" y2="21"/></svg></div>
+      <h3>Zero Regulation</h3>
+      <p>There are no state, national, or international laws regulating how much schools can spend on NIL deals for their athletes. This creates a situation where top programs outspend everyone else without limits.</p>
+    </div>
+    <div class="issue-card">
+      <div class="issue-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><circle cx="12" cy="12" r="10"/><path d="M12 6v2m0 8v2m-3-7h6m-6 3h6"/><path d="M9 9h.01M15 9h.01"/></svg></div>
+      <h3>Massive Pay Disparity</h3>
+      <p>Some players earn millions while others have only small local coffee shop deals. All Division I athletes worked equally hard to reach this level, and the compensation gap is deeply unfair to non-revenue sport athletes.</p>
+    </div>
+    <div class="issue-card">
+      <div class="issue-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 10v11M16 10v11M12 10v11"/></svg></div>
+      <h3>Recruiting Imbalance</h3>
+      <p>Schools with bigger budgets simply pay recruits more, drawing top talent away from smaller programs. The highest bidder wins, turning recruiting into a financial arms race instead of a merit-based process.</p>
+    </div>
+    <div class="issue-card">
+      <div class="issue-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><path d="M8 21h8M12 21v-4M7 4h10l1 8a5 5 0 01-12 0z"/><path d="M5 8H3a2 2 0 000 4c0 1.5.5 2 2 2M19 8h2a2 2 0 010 4c0 1.5-.5 2-2 2"/></svg></div>
+      <h3>Sports Budget Inequity</h3>
+      <p>At most NCAA schools, 80 to 90% of NIL funding goes to football and basketball. Swimmers, runners, wrestlers, and other athletes see almost none of the benefit, despite NIL being designed for all college athletes.</p>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-number">80-90%</div>
+      <div class="stat-label">of NIL budgets go to football and basketball</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">2021</div>
+      <div class="stat-label">Year NIL officially went into effect (July 1)</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">$0</div>
+      <div class="stat-label">Federal laws currently regulating NIL spending</div>
+    </div>
+  </div>
+
+  <p class="section-label">Root Cause</p>
+  <h2 class="section-title">Why This Happens</h2>
+  <div class="section-line"></div>
+  <p style="color:var(--muted); font-size:0.95rem; line-height:1.8; max-width:750px;">
+    NIL is a problem because there is little to no regulation on how much schools spend on their athletes. As a result, the school that pays the most will typically secure the recruit, undermining the student-athlete model at its core. Revenue-generating sports dominate the budget, leaving athletes in other programs with virtually no pathway to NIL compensation.
+  </p>
+
+  <br><br>
+  <p class="section-label">Who Is Affected?</p>
+  <h2 class="section-title">Stakeholders</h2>
+  <div class="section-line"></div>
+  <div class="stakeholder-grid">
+    <div class="stakeholder-card affected">
+      <span class="stakeholder-tag tag-affected">Negatively Affected</span>
+      <h4>Smaller DI / DII / DIII Schools</h4>
+      <p>Programs with smaller athletic budgets cannot compete with powerhouses like Ohio State, Oregon, and Texas in the NIL market, making fair recruiting nearly impossible.</p>
+    </div>
+    <div class="stakeholder-card affected">
+      <span class="stakeholder-tag tag-affected">Negatively Affected</span>
+      <h4>Non-Revenue Sport Athletes</h4>
+      <p>Swimmers, runners, wrestlers, and other athletes see almost none of the NIL funding because it is overwhelmingly directed toward football and basketball rosters.</p>
+    </div>
+    <div class="stakeholder-card concerned">
+      <span class="stakeholder-tag tag-concerned">Major Stakeholder</span>
+      <h4>Power-Conference Programs</h4>
+      <p>Schools like Ohio State, Oregon, and Alabama are top NIL spenders and would be directly impacted by any spending caps or equalization measures, giving them a strong interest in the status quo.</p>
+    </div>
+    <div class="stakeholder-card concerned">
+      <span class="stakeholder-tag tag-concerned">Local Impact</span>
+      <h4>UMass Student-Athletes</h4>
+      <p>This reform would give more UMass athletes across all sports a real opportunity to participate in NIL deals, increasing both their earning potential and the school's recruiting visibility.</p>
+    </div>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- ORGANIZATIONS -->
+<section id="organizations">
+  <p class="section-label">Stage 3 / Research and Investigate</p>
+  <h2 class="section-title">Activist Organizations</h2>
+  <div class="section-line"></div>
+
+  <div class="org-list">
+
+    <!-- NCPA -->
+    <div class="org-card">
+      <div class="org-meta">
+        <span class="org-badge">Interest Group</span>
+        <div class="org-name">National College Players Association</div>
+        <div class="org-leader">Led by Ramogi Huma, Executive Director</div>
+        <div class="org-detail-row">
+          <span class="org-detail">&#128205; <strong>Norco, California</strong></span>
+          <span class="org-detail">&#128197; <strong>Founded 2001</strong></span>
+        </div>
+      </div>
+      <div class="org-info">
+        <h4>Mission</h4>
+        <p>"Our mission is to protect future, current, and former college athletes."</p>
+        <h4>Goals</h4>
+        <ul>
+          <li>Secure college athletes' economic freedoms, including the right to receive NIL compensation</li>
+          <li>Advocate for "The Players' Plan," a roadmap for equitable reform that prevents NCAA rules from stifling economic freedom</li>
+        </ul>
+        <h4>Accomplishments</h4>
+        <ul>
+          <li>Pivotal in passing dozens of state laws guaranteeing NIL compensation</li>
+          <li>Secured the right for football players to be paid for appearing in EA Sports College Football video games</li>
+        </ul>
+        <div class="support-verdict">
+          <div class="verdict-label">&#10003; Supported Because:</div>
+          <div class="verdict-text">We support equal or close-to-equal spending between sports. Football naturally has more players, so more money will flow there, but 80 to 90% of the NIL budget going to basketball and football is extreme. Roughly 62% of NIL money at schools like Oregon, Texas, and Alabama goes to the football team alone. All these student-athletes worked their whole lives to get where they are. They deserve a fair shot at NIL deals.</div>
+        </div>
+        <div class="sources-block">
+          <div class="sources-label">Source</div>
+          <p>National College Players Association. (2020). The Players' Plan: Name, image, and likeness pay. NCPAnow.org.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drake Group -->
+    <div class="org-card">
+      <div class="org-meta">
+        <span class="org-badge">Education Fund</span>
+        <div class="org-name">The Drake Group Education Fund</div>
+        <div class="org-leader">Led by B. David Ridpath, President</div>
+        <div class="org-detail-row">
+          <span class="org-detail">&#128205; <strong>New Haven, Connecticut</strong></span>
+          <span class="org-detail">&#128197; <strong>Founded 1999</strong></span>
+        </div>
+      </div>
+      <div class="org-info">
+        <h4>Mission</h4>
+        <p>"Ensure that the promise of a college education is realized" and maintain "financial, ethical, and other principles appropriate for tax-exempt educational organizations."</p>
+        <h4>Goals</h4>
+        <ul>
+          <li>Push for a national collegiate athletics governance model that balances the rights of students in all sports</li>
+          <li>Protect Olympic and non-revenue sports like swimming and track during the shift toward revenue sharing</li>
+        </ul>
+        <h4>Accomplishments</h4>
+        <ul>
+          <li>Published numerous position statements and analyses on athlete compensation</li>
+          <li>Urged Congress to create an independent commission to set standards for intercollegiate athletics</li>
+        </ul>
+        <div class="support-verdict">
+          <div class="verdict-label">&#10003; Supported Because:</div>
+          <div class="verdict-text">We support swimmers and other non-revenue sport athletes getting the chance for NIL deals. If a sport isn't generating revenue, you would think schools would want those athletes to gain popularity and bring fans into seats. This benefits both sides: the school earns gate revenue and the athlete gains exposure and compensation.</div>
+        </div>
+        <div class="sources-block">
+          <div class="sources-label">Source</div>
+          <p>The Drake Group Education Fund. (2025). Webinar #50 - The new era of college athletics: Navigating the unknown. TheDrakeGroup.org.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEAD1 -->
+    <div class="org-card">
+      <div class="org-meta">
+        <span class="org-badge">Policy Association</span>
+        <div class="org-name">LEAD1 Association</div>
+        <div class="org-leader">Led by Tom McMillen, President &amp; CEO</div>
+        <div class="org-detail-row">
+          <span class="org-detail">&#128205; <strong>Washington, D.C.</strong></span>
+          <span class="org-detail">&#128197; <strong>Founded 1985</strong></span>
+        </div>
+      </div>
+      <div class="org-info">
+        <h4>Mission</h4>
+        <p>"Advocating on policy facing NCAA Division I FBS athletic departments, promoting consensus among FBS athletic directors, and providing valuable services to member schools."</p>
+        <h4>Goals</h4>
+        <ul>
+          <li>Represent athletic directors of major schools concerned that an unregulated NIL market leads to scandal and inequity</li>
+          <li>Advocate for athletic departments to manage NIL with a focus on compliance and competitive balance</li>
+        </ul>
+        <h4>Accomplishments</h4>
+        <ul>
+          <li>Released a major proposal to reform FBS football governance</li>
+          <li>Testified before Congress on creating a national standard for NIL</li>
+        </ul>
+        <div class="support-verdict">
+          <div class="verdict-label">&#10003; Supported Because:</div>
+          <div class="verdict-text">We support competitive balance, even if that means salary caps on how much colleges can allocate to players. If pro sports have salary caps, why shouldn't college sports? This gives players the chance to still get paid while giving smaller schools a better shot at top recruits, since big-budget programs can no longer simply outspend everyone.</div>
+        </div>
+        <div class="sources-block">
+          <div class="sources-label">Source</div>
+          <p>LEAD1 Association. (2025). LEAD1 Association releases proposal to reform FBS football governance. NILNewsstand.com.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- ACTIVISTS -->
+<section id="activists">
+  <p class="section-label">Stage 3 / Activist Profiles</p>
+  <h2 class="section-title">Leading Voices</h2>
+  <div class="section-line"></div>
+
+  <div class="activist-grid">
+
+    <!-- Ramogi Huma -->
+    <div class="activist-card">
+      <div class="person-photo-wrap">
+        <img src="RamogiHuma.png" alt="Ramogi Huma" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <span class="photo-fallback" style="display:none;">RH</span>
+      </div>
+      <div class="activist-name">Ramogi Huma</div>
+      <div class="activist-title">Executive Director, NCPA / Norco, California</div>
+      <div>
+        <span class="activist-tag">NIL Rights</span>
+        <span class="activist-tag">Economic Freedom</span>
+        <span class="activist-tag">Safety Protections</span>
+      </div>
+      <div class="activist-section-title">Background</div>
+      <p class="activist-text">Age 50, born 1976. While playing football at UCLA, Huma witnessed the NCAA suspend an All-American teammate for eating groceries left anonymously on his doorstep while having no food himself. He also discovered that the NCAA prevented colleges from covering medical expenses for off-season injuries. That injustice launched a lifelong campaign for athlete rights.</p>
+      <div class="activist-section-title">Organizations</div>
+      <p class="activist-text">Executive Director of the NCPA &nbsp;|&nbsp; Former President of CAPA (College Athletes Players Association)</p>
+      <div class="activist-section-title">Key Accomplishments</div>
+      <p class="activist-text">Led the campaign to pass California's Student-Athletes Bill of Rights, which forced the NCAA to allow NIL compensation. Pivotal in the EA Sports College Football '25 deal that finally paid players for their likenesses. Testified multiple times before the U.S. Senate and House on athlete equity.</p>
+      <div class="support-verdict" style="margin-top:1.2rem;">
+        <div class="verdict-label">&#10003; Supported Because:</div>
+        <div class="verdict-text">We support Ramogi's views on NIL. We don't support how much more some kids get paid than others, they are ALL Division I athletes who worked incredibly hard to reach this level. The gap between million-dollar earners and athletes with only local coffee shop deals is genuinely unfair.</div>
+      </div>
+      <div class="sources-block">
+        <div class="sources-label">Sources</div>
+        <p>National College Players Association. (n.d.). About us: Executive Director Ramogi Huma. ncpanow.org<br>
+        Huma, R. (2023, October 17). Written testimony before the U.S. Senate Judiciary Committee. Senate.gov<br>
+        Fenno, N. (2019, September 25). NCAA reform has been a two-decades-long campaign for Ramogi Huma. Los Angeles Times.</p>
+      </div>
+    </div>
+
+    <!-- Victoria Jackson -->
+    <div class="activist-card">
+      <div class="person-photo-wrap">
+        <img src="VictoriaJackson.png" alt="Victoria Jackson" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <span class="photo-fallback" style="display:none;">VJ</span>
+      </div>
+      <div class="activist-name">Victoria Jackson, Ph.D</div>
+      <div class="activist-title">Clinical Associate Professor of History, ASU / Tempe, Arizona</div>
+      <div>
+        <span class="activist-tag">Title IX</span>
+        <span class="activist-tag">Olympic Sports</span>
+        <span class="activist-tag">Women's Athletics</span>
+      </div>
+      <div class="activist-section-title">Background</div>
+      <p class="activist-text">Age 44, born 1982. A former NCAA national champion runner and Nike-endorsed professional athlete, Jackson experienced firsthand how the amateur model exploited athletes and left women's and smaller sports chronically underfunded. That experience drives her scholarship and advocacy.</p>
+      <div class="activist-section-title">Organizations</div>
+      <p class="activist-text">Global Sport Scholar at ASU &nbsp;|&nbsp; Director of the Phoenix Women's Sports Association</p>
+      <div class="activist-section-title">Key Accomplishments</div>
+      <p class="activist-text">Testified before the House Energy and Commerce Subcommittee in 2024 on the future of college sports and athlete rights. Authored public works in the Washington Post and Los Angeles Times advocating for a scholastic model protecting broad sport participation. Expert voice on Title IX compliance.</p>
+      <div class="support-verdict" style="margin-top:1.2rem;">
+        <div class="verdict-label">&#10003; Supported Because:</div>
+        <div class="verdict-text">We support her push to get runners and other women in sports into NIL deals. You mostly see high-profile men or star women like Caitlin Clark landing these deals. Expanding them to women's track, hockey, and other sports could inspire a new generation of young athletes to pursue those sports hoping to one day earn similar opportunities.</div>
+      </div>
+      <div class="sources-block">
+        <div class="sources-label">Sources</div>
+        <p>Arizona State University. (n.d.). Victoria Jackson: Clinical Associate Professor. ASU Search. search.asu.edu<br>
+        Jackson, V. (2024, January 18). Written testimony before the House Committee on Energy and Commerce. congress.gov</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- GOVERNMENT OFFICIAL -->
+<section id="official">
+  <p class="section-label">Stage 3 / Government Profile</p>
+  <h2 class="section-title">Government Official</h2>
+  <div class="section-line"></div>
+
+  <div class="official-card">
+    <div class="official-left">
+      <div class="official-photo-wrap">
+        <img src="CoryBooker.png" alt="Senator Cory Booker" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <span class="photo-fallback" style="display:none;">CB</span>
+      </div>
+      <div class="official-name">Senator Cory Booker</div>
+      <div class="official-position">Senior United States Senator &middot; New Jersey</div>
+      <p style="font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:0.5rem;">Committee Memberships</p>
+      <ul class="committee-list">
+        <li>Committee on the Judiciary</li>
+        <li>Committee on Foreign Relations</li>
+        <li>Committee on Agriculture, Nutrition and Forestry</li>
+        <li>Committee on Small Business and Entrepreneurship</li>
+      </ul>
+      <br>
+      <p style="font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--muted);">~22 years total service<br>Newark City Council 1998-2002<br>Mayor of Newark 2006-2013<br>U.S. Senate 2013-present</p>
+    </div>
+    <div class="official-right">
+      <h4>Focus on NIL Reform</h4>
+      <p>Senator Booker has been a leading voice in NIL reform since 2019-2020, co-sponsoring the College Athletes Bill of Rights. He has spent approximately 5 years actively working on athlete compensation legislation.</p>
+      <h4>Key Accomplishments</h4>
+      <ul>
+        <li><strong>College Athletes Bill of Rights:</strong> Landmark legislation to guarantee NIL rights, medical coverage, and educational outcomes for student-athletes</li>
+        <li><strong>Record-Breaking Filibuster:</strong> In March 2025, delivered the longest Senate floor speech in history, 25 hours and 5 minutes, to protest administration policies</li>
+        <li><strong>"Supermayor" Status:</strong> Gained national fame as Mayor of Newark for personal acts of service, including shoveling residents' driveways and rescuing a neighbor from a fire</li>
+      </ul>
+      <h4>Other Issues He Cares About</h4>
+      <p>Criminal Justice Reform &middot; Environmental Justice &middot; Economic Opportunity</p>
+      <div class="support-verdict" style="margin-top:1.5rem;">
+        <div class="verdict-label">&#10003; Supported Because:</div>
+        <div class="verdict-text">We support Cory Booker because he was a leading voice in the NIL reform movement in 2019-2020, helping ensure athletes get paid. He co-sponsored the College Athletes Bill of Rights, with key words being "college athletes," not just football stars or marquee players. That inclusive language reflects exactly the equity this project advocates for.</div>
+      </div>
+      <div class="sources-block">
+        <div class="sources-label">Source</div>
+        <p>Booker, C. (2022, August 3). Booker, Blumenthal, Schatz, Wyden, Padilla introduce College Athletes Bill of Rights. [Press release]. senate.gov</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- TIMELINE -->
+<section>
+  <p class="section-label">Historical Context</p>
+  <h2 class="section-title">NIL Timeline</h2>
+  <div class="section-line"></div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">2001</div>
+      <div class="timeline-event">NCPA Founded</div>
+      <div class="timeline-detail">Ramogi Huma establishes the National College Players Association after witnessing firsthand the injustices faced by student-athletes under the NCAA's amateurism model.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">2019-2020</div>
+      <div class="timeline-event">Federal Legislative Push Begins</div>
+      <div class="timeline-detail">Senator Cory Booker co-sponsors the College Athletes Bill of Rights, launching a national conversation about athlete compensation rights at the federal level.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">July 1, 2021</div>
+      <div class="timeline-event">NIL Officially Goes Into Effect</div>
+      <div class="timeline-detail">The NCAA allows college athletes to profit from their Name, Image, and Likeness for the first time. A landmark moment, but one that quickly reveals massive inequity in how the new rules are applied.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">2024</div>
+      <div class="timeline-event">Congressional Testimony on College Sports Reform</div>
+      <div class="timeline-detail">Victoria Jackson, Ph.D testifies before the House Energy and Commerce Subcommittee on the future of college sports and athlete rights, advocating for protection of non-revenue programs.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">2025</div>
+      <div class="timeline-event">Reform Proposals Intensify</div>
+      <div class="timeline-detail">LEAD1 Association releases a major FBS football governance reform proposal. The push for federal NIL standards gains momentum as spending disparities between schools continue to grow.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-year">Now</div>
+      <div class="timeline-event">The Fight for Equity Continues</div>
+      <div class="timeline-detail">Despite NIL existing for years, 80 to 90% of funding still flows to football and basketball. This project advocates for structural change: spending caps, spending floors for all sports, and federal oversight.</div>
+    </div>
+  </div>
+</section>
+
+<div class="full-divider"></div>
+
+<!-- POLICY GOALS -->
+<section id="goals">
+  <p class="section-label">Stage 4 / Action Plan</p>
+  <h2 class="section-title">Policy Goals</h2>
+  <div class="section-line"></div>
+
+  <div class="goal-grid">
+    <div class="goal-card">
+      <div class="goal-number">01</div>
+      <h3>Spending Caps</h3>
+      <p>Implement salary-cap-style limits on how much schools can allocate to NIL, similar to how professional sports leagues manage competitive balance.</p>
+    </div>
+    <div class="goal-card">
+      <div class="goal-number">02</div>
+      <h3>Cross-Sport Equity</h3>
+      <p>Require schools to distribute a minimum percentage of NIL budgets to non-revenue sports like swimming, track, wrestling, and women's athletics.</p>
+    </div>
+    <div class="goal-card">
+      <div class="goal-number">03</div>
+      <h3>Federal Oversight</h3>
+      <p>Establish a national standard through federal legislation, with an independent commission setting and enforcing rules uniformly across all schools and conferences.</p>
+    </div>
+    <div class="goal-card">
+      <div class="goal-number">04</div>
+      <h3>Small School Access</h3>
+      <p>Create mechanisms that give DII and DIII programs, and smaller DI schools like UMass, a realistic chance to compete for top recruits without being outspent entirely.</p>
+    </div>
+    <div class="goal-card">
+      <div class="goal-number">05</div>
+      <h3>Protect Student-Athletes</h3>
+      <p>Reinforce that these are student-athletes, not professionals. Keep education at the center while ensuring fair compensation doesn't compromise academic integrity.</p>
+    </div>
+    <div class="goal-card">
+      <div class="goal-number">06</div>
+      <h3>Raise Awareness</h3>
+      <p>Amplify the issue locally at UMass, showing how more athletes across all programs could benefit from fair NIL distribution, building community support for reform.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NIL Reform</div>
+  <div class="footer-sub">Unit 3 &middot; Civics Project &middot; 2026</div>
+  <div class="footer-credits">
+    <div class="credit-block">
+      <div class="credit-role">Created by</div>
+      <div class="credit-name">Luca Mastroianni</div>
+    </div>
+    <div class="credit-block">
+      <div class="credit-role">Project Collaborator</div>
+      <div class="credit-name">Dominic Fiorentino</div>
+    </div>
+  </div>
+  <div class="footer-fine">CIVICS PROJECT &middot; STAGE 2, 3 AND 4</div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const delay = el.dataset.delay || 0;
+        setTimeout(() => { el.classList.add('visible'); }, delay);
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.issue-card').forEach((el, i) => {
+    el.dataset.delay = i * 100;
+    observer.observe(el);
+  });
+
+  document.querySelectorAll('.org-card').forEach((el, i) => {
+    el.dataset.delay = i * 120;
+    observer.observe(el);
+  });
+
+  document.querySelectorAll('.activist-card').forEach((el, i) => {
+    el.dataset.delay = i * 120;
+    observer.observe(el);
+  });
+
+  document.querySelectorAll('.official-card').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('.timeline-item').forEach((el, i) => {
+    el.dataset.delay = i * 80;
+    observer.observe(el);
+  });
+
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--gold-light)' : '';
+    });
+  });
+</script>
+</body>
+</html>
